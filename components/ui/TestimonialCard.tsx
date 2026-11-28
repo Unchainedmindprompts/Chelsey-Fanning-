@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { PROFILE_LINKS } from "@/content/professional-profile";
-import type { Testimonial } from "@/content/testimonials";
+import { PROFILE_LINKS, type Testimonial } from "@/lib/business";
 
 interface TestimonialCardProps {
   testimonial: Testimonial;
@@ -33,16 +32,18 @@ export default function TestimonialCard({ testimonial }: TestimonialCardProps) {
   const hasFullText = testimonial.fullText.length > 0;
   const needsToggle = hasFullText && testimonial.fullText !== testimonial.shortQuote;
 
-  const excerpt = testimonial.fullText.includes(testimonial.shortQuote) && testimonial.shortQuote
-    ? testimonial.shortQuote
-    : testimonial.fullText.length > 180
-      ? `${testimonial.fullText.slice(0, testimonial.fullText.lastIndexOf(" ", 180))}…`
-      : testimonial.fullText;
+  const excerpt =
+    testimonial.fullText.includes(testimonial.shortQuote) && testimonial.shortQuote
+      ? testimonial.shortQuote
+      : testimonial.fullText.length > 180
+        ? `${testimonial.fullText.slice(0, testimonial.fullText.lastIndexOf(" ", 180))}…`
+        : testimonial.fullText;
   const displayText = expanded ? testimonial.fullText : excerpt;
 
-  const formattedDate = new Date(testimonial.date).toLocaleDateString("en-US", {
+  const formattedDate = new Date(`${testimonial.date}T12:00:00Z`).toLocaleDateString("en-US", {
     year: "numeric",
     month: "long",
+    timeZone: "UTC",
   });
 
   return (
@@ -52,11 +53,10 @@ export default function TestimonialCard({ testimonial }: TestimonialCardProps) {
     >
       {testimonial.badgeLabel && (
         <p
-          className="text-xs font-semibold tracking-wide uppercase mb-3 px-2 py-1 rounded-full self-start"
+          className="text-xs font-semibold tracking-wide uppercase mb-3 px-2.5 py-1 rounded-full self-start"
           style={{
-            color: "var(--color-primary)",
-            backgroundColor: "rgba(var(--color-primary-rgb, 139,109,79), 0.08)",
-            fontFamily: "var(--font-roboto)",
+            color: "var(--color-primary-dark)",
+            backgroundColor: "rgba(75,94,147,0.12)",
           }}
         >
           {testimonial.badgeLabel}
@@ -66,18 +66,15 @@ export default function TestimonialCard({ testimonial }: TestimonialCardProps) {
       <StarRating rating={testimonial.rating} />
 
       <blockquote className="flex-1">
-        <p
-          className="text-base leading-relaxed italic"
-          style={{ color: "var(--color-text)" }}
-        >
+        <p className="text-base leading-relaxed italic" style={{ color: "var(--color-text)" }}>
           &ldquo;{displayText}&rdquo;
         </p>
 
         {needsToggle && (
           <button
             onClick={() => setExpanded((v) => !v)}
-            className="mt-3 text-sm font-semibold transition-opacity hover:opacity-70 focus-visible:outline-none"
-            style={{ color: "var(--color-primary)", fontFamily: "var(--font-roboto)" }}
+            className="mt-3 text-sm font-semibold transition-opacity hover:opacity-75"
+            style={{ color: "var(--color-primary)" }}
             aria-expanded={expanded}
           >
             {expanded ? "Show less ↑" : "Read more ↓"}
@@ -86,21 +83,26 @@ export default function TestimonialCard({ testimonial }: TestimonialCardProps) {
       </blockquote>
 
       <footer className="mt-5 pt-5 border-t" style={{ borderColor: "rgba(196,185,172,0.3)" }}>
-        <p
-          className="font-semibold text-sm"
-          style={{ color: "var(--color-charcoal)", fontFamily: "var(--font-roboto)" }}
-        >
+        <p className="font-semibold text-sm" style={{ color: "var(--color-charcoal)" }}>
           {testimonial.name}
         </p>
         <p className="text-xs mt-0.5" style={{ color: "var(--color-muted)" }}>
           {formattedDate}
         </p>
-        <a href={PROFILE_LINKS.google} className="block mt-3 text-xs underline">Google profile · original review source</a>
+        <a
+          href={PROFILE_LINKS.google}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="block mt-3 text-xs underline"
+          style={{ color: "var(--color-muted)" }}
+        >
+          Google profile · original review source
+        </a>
         {testimonial.blogSlug && (
           <Link
             href={`/blog/${testimonial.blogSlug}`}
             className="inline-block mt-3 text-xs font-semibold hover:underline"
-            style={{ color: "var(--color-primary)", fontFamily: "var(--font-roboto)" }}
+            style={{ color: "var(--color-primary)" }}
           >
             Read the related guide →
           </Link>

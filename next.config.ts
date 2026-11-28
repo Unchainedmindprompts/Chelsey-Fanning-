@@ -1,20 +1,29 @@
 import type { NextConfig } from "next";
 
-const nextConfig: NextConfig = {
-  // Enable static page generation for blog posts
-  // output: "standalone", // Uncomment for Docker deployment; leave off for Vercel
+const DISCOVERY_LINK_HEADER =
+  '<https://chelseyfanning.com/llms.txt>; rel="llms-txt", <https://chelseyfanning.com/.well-known/agent.json>; rel="service-desc"';
 
-  // Image optimization
+const nextConfig: NextConfig = {
   images: {
-    // TODO: Add external image domains if needed (e.g., MLS photos)
     remotePatterns: [],
     formats: ["image/avif", "image/webp"],
   },
 
-  // Allow MDX imports in the future if needed
   pageExtensions: ["ts", "tsx", "js", "jsx", "mdx"],
 
-  // Security headers
+  async rewrites() {
+    return [
+      {
+        source: "/.well-known/agent.json",
+        destination: "/agent.json",
+      },
+      {
+        source: "/agents.json",
+        destination: "/agent.json",
+      },
+    ];
+  },
+
   async headers() {
     return [
       {
@@ -24,6 +33,29 @@ const nextConfig: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        ],
+      },
+      {
+        // Guarantee prerendered HTML cached at the Vercel CDN edge always serves Vary: Accept + Link discovery
+        source: "/((?!api|_next|\\.well-known|robots\\.txt|sitemap\\.xml|.*\\..*).*)",
+        headers: [
+          {
+            key: "Vary",
+            value:
+              "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept",
+          },
+          { key: "Link", value: DISCOVERY_LINK_HEADER },
+        ],
+      },
+      {
+        source: "/",
+        headers: [
+          {
+            key: "Vary",
+            value:
+              "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept",
+          },
+          { key: "Link", value: DISCOVERY_LINK_HEADER },
         ],
       },
     ];

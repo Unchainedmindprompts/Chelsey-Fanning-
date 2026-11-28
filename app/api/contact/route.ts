@@ -1,59 +1,106 @@
 import { NextRequest, NextResponse } from "next/server";
+import { Resend } from "resend";
+import { EMAIL, PHONE } from "@/lib/business";
+import { isHoneypotTriggered, validateInquiry } from "@/lib/inquiry-validation";
 
-// TODO: Connect to Resend with client's email at launch
-// Install: npm install resend
-// import { Resend } from "resend";
-// const resend = new Resend(process.env.RESEND_API_KEY);
+const MAX_BODY_BYTES = 16_384;
 
 export async function POST(req: NextRequest) {
+  let rawText: string;
   try {
-    const body = await req.json();
-    const { name, email, phone, intent, message } = body;
+    rawText = await req.text();
+  } catch {
+    return NextResponse.json({ error: "Unable to read request body." }, { status: 400 });
+  }
 
-    // Basic server-side validation
-    if (!name || !email || !message) {
-      return NextResponse.json(
-        { error: "Missing required fields" },
-        { status: 400 }
-      );
-    }
+  if (rawText.length > MAX_BODY_BYTES) {
+    return NextResponse.json({ error: "Request payload is too large." }, { status: 400 });
+  }
 
-    // Email validation
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      return NextResponse.json(
-        { error: "Invalid email address" },
-        { status: 400 }
-      );
-    }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawText);
+  } catch {
+    return NextResponse.json({ error: "Malformed JSON request body." }, { status: 400 });
+  }
 
-    // TODO: Uncomment and configure when Resend API key is ready
-    /*
-    await resend.emails.send({
-      from: "Chelsey Fanning Website <noreply@chelseyfanning.com>",
-      to: ["chelsea@chelseyfanning.com"], // TODO: confirm client email
-      subject: `New contact from ${name} — ${intent || "general inquiry"}`,
-      text: `
-        Name: ${name}
-        Email: ${email}
-        Phone: ${phone || "not provided"}
-        Intent: ${intent || "not specified"}
-        Message: ${message}
-      `,
-      replyTo: email,
-    });
-    */
+  // Silently drop honeypot bot submissions
+  if (isHoneypotTriggered(parsed)) {
+    return NextResponse.json({ success: true });
+  }
 
-    // Placeholder: log to console in development
+  const validation = validateInquiry(parsed);
+  if (!validation.ok) {
+    return NextResponse.json({ error: validation.error }, { status: 400 });
+  }
+
+  const { name, email, phone, intent, message } = validation.value;
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+
+  if (!apiKey) {
     if (process.env.NODE_ENV === "development") {
-      console.log("Contact form submission:", { name, email, phone, intent, message });
+      console.log("[dev] Contact inquiry validated (no RESEND_API_KEY set):", validation.value);
+      return NextResponse.json({ success: true, devSimulated: true });
+    }
+    return NextResponse.json(
+      {
+        error: `Email delivery is temporarily unavailable. Please call or text Chelsey directly at ${PHONE} or email ${EMAIL}.`,
+        fallbackEmail: EMAIL,
+        fallbackPhone: PHONE,
+      },
+      { status: 503 }
+    );
+  }
+
+  const fromEmail =
+    process.env.RESEND_FROM_EMAIL?.trim() ||
+    "Chelsey Fanning Website <inquiries@chelseyfanning.com>";
+  const toEmails = (process.env.RESEND_TO_EMAIL || EMAIL)
+    .split(",")
+    .map((addr) => addr.trim())
+    .filter(Boolean);
+
+  try {
+    const resend = new Resend(apiKey);
+    const { error } = await resend.emails.send({
+      from: fromEmail,
+      to: toEmails.length > 0 ? toEmails : [EMAIL],
+      ...(email ? { replyTo: email } : {}),
+      subject: `Website inquiry from ${name}${intent ? ` (${intent})` : ""}`,
+      text: [
+        `New inquiry from chelseyfanning.com`,
+        `------------------------------------`,
+        `Name:    ${name}`,
+        `Phone:   ${phone || "Not provided"}`,
+        `Email:   ${email || "Not provided"}`,
+        `Intent:  ${intent || "Not specified"}`,
+        ``,
+        `Message:`,
+        message || "(No message body provided)",
+      ].join("\n"),
+    });
+
+    if (error) {
+      console.error("Resend delivery error:", error);
+      return NextResponse.json(
+        {
+          error: `Could not deliver your message automatically. Please call or text ${PHONE} or email ${EMAIL} directly.`,
+          fallbackEmail: EMAIL,
+          fallbackPhone: PHONE,
+        },
+        { status: 502 }
+      );
     }
 
     return NextResponse.json({ success: true });
-  } catch (error) {
-    console.error("Contact form error:", error);
+  } catch (err) {
+    console.error("Contact route exception:", err);
     return NextResponse.json(
-      { error: "Internal server error" },
+      {
+        error: `Something went wrong sending your message. Please call or text ${PHONE} or email ${EMAIL} directly.`,
+        fallbackEmail: EMAIL,
+        fallbackPhone: PHONE,
+      },
       { status: 500 }
     );
   }

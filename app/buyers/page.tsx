@@ -1,20 +1,29 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { generatePageMetadata } from "@/lib/metadata";
 import SectionWrapper from "@/components/ui/SectionWrapper";
 import Button from "@/components/ui/Button";
 import ContactCTA from "@/components/sections/ContactCTA";
-import FAQSchema from "@/components/schema/FAQSchema";
-import WebPageSchema from "@/components/schema/WebPageSchema";
-import BreadcrumbSchema from "@/components/schema/BreadcrumbSchema";
-import ServiceSchema from "@/components/schema/ServiceSchema";
-import { NAP } from "@/lib/schema";
+import { BASE_URL, IDX_SEARCH_URLS, SERVICE_AREAS } from "@/lib/business";
+import {
+  buildBreadcrumbNode,
+  buildFAQNode,
+  buildPageGraph,
+  buildServiceNode,
+  buildWebPageNode,
+  serializeJsonLd,
+} from "@/lib/schema";
 
 export const metadata: Metadata = generatePageMetadata({
   title: "Home Buyers in Post Falls & North Idaho",
   description:
     "Thinking about buying a home in Post Falls, Coeur d'Alene, or North Idaho? Chelsey Fanning walks every buyer through the process — first-timers especially welcome.",
   path: "/buyers",
-  keywords: ["buying a home Post Falls Idaho", "first time home buyer North Idaho", "home buyer agent Coeur d'Alene"],
+  keywords: [
+    "buying a home Post Falls Idaho",
+    "first time home buyer North Idaho",
+    "home buyer agent Coeur d'Alene",
+  ],
 });
 
 const STEPS = [
@@ -55,7 +64,7 @@ const STEPS = [
   },
 ];
 
-const BUYER_FAQS = [
+export const BUYER_FAQS = [
   {
     question: "Do I need to be pre-approved before we start looking at homes?",
     answer:
@@ -89,37 +98,48 @@ const BUYER_FAQS = [
 ];
 
 export default function BuyersPage() {
+  const pageId = `${BASE_URL}/buyers#webpage`;
+  const breadcrumbId = `${BASE_URL}/buyers#breadcrumb`;
+  const serviceId = `${BASE_URL}/buyers#service`;
+
+  const graph = buildPageGraph([
+    buildWebPageNode({
+      path: "/buyers",
+      id: pageId,
+      name: "Home Buyers in Post Falls & North Idaho",
+      description:
+        "Chelsey Fanning helps buyers find homes across Post Falls, Coeur d'Alene, Hayden, Rathdrum, and Spirit Lake in North Idaho.",
+      breadcrumbId,
+      mainEntity: { "@id": serviceId },
+    }),
+    buildBreadcrumbNode(breadcrumbId, [
+      { name: "Home", url: BASE_URL },
+      { name: "Buyers" },
+    ]),
+    buildServiceNode({
+      id: serviceId,
+      name: "Buyer Representation",
+      serviceType: "Residential Real Estate Buyer Representation",
+      description:
+        "Full-service buyer representation for home purchases across Post Falls, Coeur d'Alene, Hayden, Rathdrum, and Spirit Lake in North Idaho — from search through closing.",
+      url: `${BASE_URL}/buyers`,
+    }),
+    buildFAQNode(BUYER_FAQS, `${BASE_URL}/buyers#faq`, pageId),
+  ]);
+
   return (
     <>
-      <FAQSchema faqs={BUYER_FAQS} id={`${NAP.url}/buyers#faq`} pageId={`${NAP.url}/buyers`} />
-      <WebPageSchema
-        path="/buyers"
-        name="Home Buyers in Post Falls & North Idaho"
-        description="Chelsey Fanning helps buyers find homes across Post Falls, Coeur d'Alene, Hayden, Rathdrum, and Spirit Lake in North Idaho."
-        breadcrumbId={`${NAP.url}/buyers#breadcrumb`}
-      />
-      <BreadcrumbSchema
-        id={`${NAP.url}/buyers#breadcrumb`}
-        items={[
-          { name: "Home", url: NAP.url },
-          { name: "Buyers" },
-        ]}
-      />
-      <ServiceSchema
-        name="Buyer Representation"
-        description="Full-service buyer representation for home purchases across Post Falls, Coeur d'Alene, Hayden, Rathdrum, and Spirit Lake in North Idaho — from search through closing."
-        url={`${NAP.url}/buyers`}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(graph) }}
       />
 
       {/* Page hero */}
-      <section
-        className="pt-36 pb-20"
-        style={{ backgroundColor: "var(--color-base)" }}
-      >
+      <section className="pt-36 pb-20" style={{ backgroundColor: "var(--color-base)" }}>
         <div className="max-w-4xl mx-auto px-6 lg:px-8 text-center">
           <p
             className="text-sm font-semibold tracking-widest uppercase mb-4"
-            style={{ color: "var(--color-primary)", fontFamily: "var(--font-roboto)" }}
+            style={{ color: "var(--color-primary)" }}
           >
             Buyer Resources
           </p>
@@ -128,20 +148,74 @@ export default function BuyersPage() {
           </h1>
           <p
             className="text-lg leading-relaxed max-w-2xl mx-auto mb-8"
-            style={{ color: "var(--color-text)", fontFamily: "var(--font-roboto)" }}
+            style={{ color: "var(--color-text)" }}
           >
             Whether it&apos;s your first home or your fifth, buying in North Idaho is one of the
             best decisions you can make. Here&apos;s how the process works — and how I&apos;ll help
             you through every step.
           </p>
-          <Button href="/contact" variant="primary" size="lg">
-            Start the Conversation
-          </Button>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <Button href="/contact" variant="primary" size="lg">
+              Start the Conversation
+            </Button>
+            <Button href={IDX_SEARCH_URLS.allNorthIdaho} variant="outline" size="lg" external>
+              Browse Live MLS Listings →
+            </Button>
+          </div>
         </div>
       </section>
 
-      {/* Process steps */}
+      {/* Live city MLS searches */}
       <SectionWrapper background="surface">
+        <div className="max-w-4xl mx-auto">
+          <h2 className="text-h2 text-center mb-4" style={{ color: "var(--color-charcoal)" }}>
+            Search Active Listings by Community
+          </h2>
+          <p className="text-base text-center leading-relaxed max-w-2xl mx-auto mb-10" style={{ color: "var(--color-text)" }}>
+            Explore live North Idaho MLS inventory by city on my eXp Realty search portal, or read
+            my local neighborhood guides before you tour. Note that public portal checkboxes often
+            miss acreage, shop/RV bay, or new-construction remarks — tell me what matters to you and
+            I&apos;ll set up a custom MLS search.
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {SERVICE_AREAS.map((area) => (
+              <div
+                key={area.slug}
+                className="rounded-2xl p-6 flex flex-col justify-between"
+                style={{
+                  backgroundColor: "var(--color-white)",
+                  border: "1px solid rgba(196,185,172,0.35)",
+                }}
+              >
+                <h3 className="text-h4 mb-3" style={{ color: "var(--color-charcoal)" }}>
+                  {area.name}, ID
+                </h3>
+                <div className="flex flex-col gap-2 text-sm font-semibold">
+                  <a
+                    href={area.idxUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:underline"
+                    style={{ color: "var(--color-primary)" }}
+                  >
+                    Search {area.name} MLS listings ↗
+                  </a>
+                  <Link
+                    href={`/areas/${area.slug}`}
+                    className="hover:underline font-medium"
+                    style={{ color: "var(--color-muted)" }}
+                  >
+                    Read {area.name} market guide →
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </SectionWrapper>
+
+      {/* Process steps */}
+      <SectionWrapper background="base">
         <h2 className="text-h2 text-center mb-14" style={{ color: "var(--color-charcoal)" }}>
           How the Buying Process Works
         </h2>
@@ -157,7 +231,7 @@ export default function BuyersPage() {
             >
               <div
                 className="flex-shrink-0 text-3xl font-bold"
-                style={{ fontFamily: "var(--font-roboto)", color: "var(--color-primary)", opacity: 0.6 }}
+                style={{ color: "var(--color-primary)" }}
               >
                 {step.step}
               </div>
@@ -165,10 +239,7 @@ export default function BuyersPage() {
                 <h3 className="text-h4 mb-3" style={{ color: "var(--color-charcoal)" }}>
                   {step.title}
                 </h3>
-                <p
-                  className="text-sm leading-relaxed"
-                  style={{ color: "var(--color-text)", fontFamily: "var(--font-roboto)" }}
-                >
+                <p className="text-sm leading-relaxed" style={{ color: "var(--color-text)" }}>
                   {step.body}
                 </p>
               </div>
@@ -178,7 +249,7 @@ export default function BuyersPage() {
       </SectionWrapper>
 
       {/* FAQ section */}
-      <SectionWrapper background="base">
+      <SectionWrapper background="surface">
         <div className="max-w-3xl mx-auto">
           <h2 className="text-h2 text-center mb-12" style={{ color: "var(--color-charcoal)" }}>
             Buyer FAQ
@@ -189,24 +260,24 @@ export default function BuyersPage() {
                 key={faq.question}
                 className="group rounded-2xl overflow-hidden"
                 style={{
-                  backgroundColor: "var(--color-surface)",
+                  backgroundColor: "var(--color-white)",
                   border: "1px solid rgba(196,185,172,0.3)",
                 }}
               >
                 <summary
                   className="flex justify-between items-center p-6 cursor-pointer font-semibold text-base list-none"
-                  style={{ color: "var(--color-charcoal)", fontFamily: "var(--font-roboto)" }}
+                  style={{ color: "var(--color-charcoal)" }}
                 >
                   {faq.question}
-                  <span className="text-xl ml-4 transition-transform group-open:rotate-45" style={{ color: "var(--color-primary)" }}>
+                  <span
+                    className="text-xl ml-4 transition-transform group-open:rotate-45"
+                    style={{ color: "var(--color-primary)" }}
+                  >
                     +
                   </span>
                 </summary>
                 <div className="px-6 pb-6">
-                  <p
-                    className="text-sm leading-relaxed"
-                    style={{ color: "var(--color-text)", fontFamily: "var(--font-roboto)" }}
-                  >
+                  <p className="text-sm leading-relaxed" style={{ color: "var(--color-text)" }}>
                     {faq.answer}
                   </p>
                 </div>

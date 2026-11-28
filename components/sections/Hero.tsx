@@ -1,8 +1,5 @@
-"use client";
-
 import Image from "next/image";
 import Button from "@/components/ui/Button";
-import { motion } from "framer-motion";
 
 export default function Hero() {
   return (
@@ -12,14 +9,8 @@ export default function Hero() {
     >
       <div className="max-w-7xl mx-auto px-6 lg:px-8 w-full">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-9 lg:gap-16 items-center py-8 lg:py-14">
-
           {/* Photo — right on desktop, after the introduction on mobile */}
-          <motion.div
-            className="order-last relative"
-            initial={{ scale: 0.97 }}
-            animate={{ scale: 1 }}
-            transition={{ duration: 0.7, ease: "easeOut" }}
-          >
+          <div className="order-last relative fade-in-up">
             <div className="relative w-full max-w-sm mx-auto lg:max-w-md rounded-3xl overflow-hidden shadow-2xl">
               <Image
                 src="/chelsey-hero-periwinkle.jpeg"
@@ -35,28 +26,20 @@ export default function Hero() {
 
             {/* Name badge below image */}
             <div className="mt-4 text-center">
-              <p
-                className="text-sm font-semibold"
-                style={{ color: "var(--color-charcoal)", fontFamily: "var(--font-roboto)" }}
-              >
+              <p className="text-sm font-semibold" style={{ color: "var(--color-charcoal)" }}>
                 Chelsey Fanning
               </p>
               <p className="text-xs mt-0.5" style={{ color: "var(--color-muted)" }}>
                 REALTOR® · eXp Realty · Post Falls, ID
               </p>
             </div>
-          </motion.div>
+          </div>
 
           {/* Text content */}
-          <motion.div
-            className="order-first"
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.15, ease: "easeOut" }}
-          >
+          <div className="order-first fade-in-up">
             <p
               className="text-sm font-semibold tracking-widest uppercase mb-6"
-              style={{ color: "var(--color-primary)", fontFamily: "var(--font-roboto)" }}
+              style={{ color: "var(--color-primary)" }}
             >
               Post Falls · Coeur d&apos;Alene · North Idaho
             </p>
@@ -66,11 +49,11 @@ export default function Hero() {
             </h1>
             <p
               className="text-base sm:text-lg leading-relaxed mb-7 max-w-lg"
-              style={{ color: "var(--color-text)", fontFamily: "var(--font-roboto)" }}
+              style={{ color: "var(--color-text)" }}
             >
               From your first home to your forever home — Chelsey Fanning brings expertise,
-              honesty, and genuine care to every transaction in Post Falls, Coeur d&apos;Alene,
-              and beyond.
+              honesty, and genuine care to every transaction in Post Falls, Coeur d&apos;Alene, and
+              beyond.
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
               <Button href="/contact" variant="primary" size="lg">
@@ -80,8 +63,7 @@ export default function Hero() {
                 See My Work
               </Button>
             </div>
-
-          </motion.div>
+          </div>
         </div>
       </div>
 

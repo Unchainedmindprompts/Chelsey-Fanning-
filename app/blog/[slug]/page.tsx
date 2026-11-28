@@ -4,12 +4,23 @@ import Link from "next/link";
 import Image from "next/image";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
-import { getAllPosts, getPostBySlug } from "@/lib/blog";
-import type { ListingFrontmatter } from "@/lib/blog";
+import { getAllPosts, getPostBySlug, type ListingFrontmatter } from "@/lib/blog";
 import { generatePageMetadata } from "@/lib/metadata";
-import ArticleSchema from "@/components/schema/ArticleSchema";
-import { NAP } from "@/lib/schema";
+import { BASE_URL, resolveImageDimensions } from "@/lib/business";
+import {
+  AGENT_REF,
+  DEFAULT_OG_IMAGE_URL,
+  buildArticleNode,
+  buildBreadcrumbNode,
+  buildFAQNode,
+  buildPageGraph,
+  buildWebPageNode,
+  serializeJsonLd,
+  toNorthIdahoIso,
+} from "@/lib/schema";
 import ReviewCallout from "@/components/blog/ReviewCallout";
+
+export const dynamicParams = false;
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -29,51 +40,27 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: post.title,
     description: post.description,
     path: `/blog/${slug}`,
-    ogImageUrl: post.imageUrl ?? "/chelsey-hero-periwinkle.jpeg",
-    ogImageAlt: post.imageAlt,
-    ogImageWidth: post.imageUrl ? 1440 : undefined,
-    ogImageHeight: post.imageUrl ? 810 : undefined,
+    ogImageUrl: post.imageUrl ?? "/og-default.jpg",
+    ogImageAlt: post.imageAlt ?? post.title,
     keywords: post.tags,
   });
 }
 
-// FAQ schema helper — rendered only when the post supplies `faqs` front matter
-function FAQSchema({ faqs, slug }: { faqs: Array<{ question: string; answer: string }>; slug: string }) {
-  const schema = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "@id": `${NAP.url}/blog/${slug}#faq`,
-    isPartOf: { "@id": `${NAP.url}/blog/${slug}` },
-    mainEntity: faqs.map((f) => ({
-      "@type": "Question",
-      name: f.question,
-      acceptedAnswer: { "@type": "Answer", text: f.answer },
-    })),
-  };
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-    />
-  );
-}
-
-// Listing schema — renders only when listing frontmatter is present
-function ListingSchema({ listing, slug }: { listing: ListingFrontmatter; slug: string }) {
-  const schema: Record<string, unknown> = {
-    "@context": "https://schema.org",
+function buildListingNode(listing: ListingFrontmatter, slug: string): Record<string, unknown> {
+  const node: Record<string, unknown> = {
     "@type": "RealEstateListing",
-    "@id": `${NAP.url}/blog/${slug}#listing`,
+    "@id": `${BASE_URL}/blog/${slug}#listing`,
     name: listing.address,
-    datePosted: (/T/.test(listing.datePosted) ? listing.datePosted : `${listing.datePosted}T00:00:00-07:00`),
+    datePosted: toNorthIdahoIso(listing.datePosted),
     offers: {
       "@type": "Offer",
       price: String(listing.price),
       priceCurrency: "USD",
-      availability: listing.status === "active"
-        ? "https://schema.org/InStock"
-        : "https://schema.org/SoldOut",
-      seller: { "@id": `${NAP.url}/#agent` },
+      availability:
+        listing.status === "active"
+          ? "https://schema.org/InStock"
+          : "https://schema.org/SoldOut",
+      seller: AGENT_REF,
     },
     address: {
       "@type": "PostalAddress",
@@ -86,60 +73,13 @@ function ListingSchema({ listing, slug }: { listing: ListingFrontmatter; slug: s
     numberOfBedrooms: listing.beds,
     numberOfBathroomsTotal: listing.baths,
     floorSize: { "@type": "QuantitativeValue", value: listing.sqft, unitCode: "FTK" },
-    subjectOf: { "@id": `${NAP.url}/blog/${slug}` },
+    subjectOf: { "@id": `${BASE_URL}/blog/${slug}#article` },
   };
-  if (listing.yearBuilt) schema.yearBuilt = listing.yearBuilt;
-  if (listing.acres) schema.lotSize = { "@type": "QuantitativeValue", value: listing.acres, unitText: "acres" };
-  if (listing.url) schema.url = listing.url;
-  if (listing.mlsId) schema.identifier = listing.mlsId;
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-    />
-  );
-}
-
-function ArticleWebPageSchema({ post }: { post: { slug: string; title: string; description: string } }) {
-  const url = `${NAP.url}/blog/${post.slug}`;
-  const schema = {
-    "@context": "https://schema.org",
-    "@type": "WebPage",
-    "@id": url,
-    name: post.title,
-    url,
-    description: post.description,
-    inLanguage: "en-US",
-    isPartOf: { "@id": `${NAP.url}/#website` },
-    about: { "@id": `${NAP.url}/#business` },
-    breadcrumb: { "@id": `${NAP.url}/blog/${post.slug}#breadcrumb` },
-  };
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-    />
-  );
-}
-
-// Breadcrumb schema helper
-function BreadcrumbSchema({ post }: { post: { slug: string; title: string } }) {
-  const schema = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "@id": `${NAP.url}/blog/${post.slug}#breadcrumb`,
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: NAP.url },
-      { "@type": "ListItem", position: 2, name: "Blog", item: `${NAP.url}/blog` },
-      { "@type": "ListItem", position: 3, name: post.title, item: `${NAP.url}/blog/${post.slug}` },
-    ],
-  };
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-    />
-  );
+  if (listing.yearBuilt) node.yearBuilt = listing.yearBuilt;
+  if (listing.acres) node.lotSize = { "@type": "QuantitativeValue", value: listing.acres, unitText: "acres" };
+  if (listing.url) node.url = listing.url;
+  if (listing.mlsId) node.identifier = listing.mlsId;
+  return node;
 }
 
 export default async function BlogPostPage({ params }: Props) {
@@ -147,29 +87,66 @@ export default async function BlogPostPage({ params }: Props) {
   const post = getPostBySlug(slug);
   if (!post) notFound();
 
-  const formattedDate = new Date(post.date).toLocaleDateString("en-US", {
+  const publishedIso = toNorthIdahoIso(post.date);
+  const modifiedIso = toNorthIdahoIso(post.dateModified ?? post.date);
+
+  const formattedDate = new Date(publishedIso).toLocaleDateString("en-US", {
     year: "numeric",
     month: "long",
     day: "numeric",
+    timeZone: "America/Los_Angeles",
   });
+
+  const pageId = `${BASE_URL}/blog/${post.slug}#webpage`;
+  const breadcrumbId = `${BASE_URL}/blog/${post.slug}#breadcrumb`;
+  const articleId = `${BASE_URL}/blog/${post.slug}#article`;
+  const imageUrl = post.imageUrl ?? DEFAULT_OG_IMAGE_URL;
+  const imageDims = resolveImageDimensions(imageUrl);
+
+  const routeNodes: Record<string, unknown>[] = [
+    buildWebPageNode({
+      path: `/blog/${post.slug}`,
+      id: pageId,
+      name: post.title,
+      description: post.description,
+      breadcrumbId,
+      imageUrl,
+      imageAlt: post.imageAlt ?? post.title,
+      mainEntity: { "@id": articleId },
+    }),
+    buildBreadcrumbNode(breadcrumbId, [
+      { name: "Home", url: BASE_URL },
+      { name: "Blog", url: `${BASE_URL}/blog` },
+      { name: post.title, url: `${BASE_URL}/blog/${post.slug}` },
+    ]),
+    buildArticleNode({
+      title: post.title,
+      description: post.description,
+      slug: post.slug,
+      datePublished: post.date,
+      dateModified: post.dateModified,
+      imageUrl,
+      imageAlt: post.imageAlt,
+      about: post.about,
+      mentions: post.mentions,
+    }),
+  ];
+
+  if (post.faqs && post.faqs.length > 0) {
+    routeNodes.push(buildFAQNode(post.faqs, `${BASE_URL}/blog/${post.slug}#faq`, pageId));
+  }
+  if (post.listing) {
+    routeNodes.push(buildListingNode(post.listing, post.slug));
+  }
+
+  const graph = buildPageGraph(routeNodes);
 
   return (
     <>
-      <ArticleSchema
-        title={post.title}
-        description={post.description}
-        slug={post.slug}
-        datePublished={post.date}
-        dateModified={post.dateModified}
-        imageUrl={post.imageUrl}
-        about={post.about}
-        mentions={post.mentions}
-        imageAlt={post.imageAlt}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(graph) }}
       />
-      <BreadcrumbSchema post={post} />
-      <ArticleWebPageSchema post={post} />
-      {post.faqs && post.faqs.length > 0 && <FAQSchema faqs={post.faqs} slug={post.slug} />}
-      {post.listing && <ListingSchema listing={post.listing} slug={post.slug} />}
 
       <article style={{ backgroundColor: "var(--color-base)" }}>
         {/* Article header */}
@@ -177,12 +154,22 @@ export default async function BlogPostPage({ params }: Props) {
           <div className="max-w-3xl mx-auto px-6 lg:px-8">
             {/* Breadcrumb */}
             <nav className="mb-8 text-sm" aria-label="Breadcrumb">
-              <ol className="flex items-center gap-2" style={{ color: "var(--color-muted)", fontFamily: "var(--font-roboto)" }}>
-                <li><Link href="/" className="hover:underline" style={{ color: "var(--color-primary)" }}>Home</Link></li>
+              <ol className="flex items-center gap-2" style={{ color: "var(--color-muted)" }}>
+                <li>
+                  <Link href="/" className="hover:underline" style={{ color: "var(--color-primary)" }}>
+                    Home
+                  </Link>
+                </li>
                 <li aria-hidden>/</li>
-                <li><Link href="/blog" className="hover:underline" style={{ color: "var(--color-primary)" }}>Blog</Link></li>
+                <li>
+                  <Link href="/blog" className="hover:underline" style={{ color: "var(--color-primary)" }}>
+                    Blog
+                  </Link>
+                </li>
                 <li aria-hidden>/</li>
-                <li className="truncate max-w-xs" aria-current="page">{post.title}</li>
+                <li className="truncate max-w-xs" aria-current="page">
+                  {post.title}
+                </li>
               </ol>
             </nav>
 
@@ -190,9 +177,8 @@ export default async function BlogPostPage({ params }: Props) {
             <span
               className="inline-block text-xs font-semibold uppercase tracking-wide px-3 py-1 rounded-full mb-6"
               style={{
-                backgroundColor: "rgba(46,134,171,0.1)",
-                color: "var(--color-primary)",
-                fontFamily: "var(--font-roboto)",
+                backgroundColor: "rgba(75,94,147,0.12)",
+                color: "var(--color-primary-dark)",
               }}
             >
               {post.category}
@@ -204,15 +190,30 @@ export default async function BlogPostPage({ params }: Props) {
 
             <div
               className="flex flex-wrap items-center gap-4 text-sm"
-              style={{ color: "var(--color-muted)", fontFamily: "var(--font-roboto)" }}
+              style={{ color: "var(--color-muted)" }}
             >
-              <span>By <Link href="/about" className="hover:underline">{post.author}</Link></span>
+              <span>
+                By{" "}
+                <Link href="/about" className="hover:underline font-medium" style={{ color: "var(--color-primary)" }}>
+                  {post.author}
+                </Link>
+              </span>
               <span>·</span>
-              <time dateTime={post.date}>{formattedDate}</time>
+              <time dateTime={publishedIso}>{formattedDate}</time>
               <span>·</span>
               <span>{post.readingTime} min read</span>
               {post.dateModified && post.dateModified !== post.date && (
-                <span>Updated <time dateTime={post.dateModified}>{new Date(`${post.dateModified}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}</time></span>
+                <span>
+                  Updated{" "}
+                  <time dateTime={modifiedIso}>
+                    {new Date(modifiedIso).toLocaleDateString("en-US", {
+                      month: "short",
+                      day: "numeric",
+                      year: "numeric",
+                      timeZone: "America/Los_Angeles",
+                    })}
+                  </time>
+                </span>
               )}
             </div>
           </div>
@@ -223,8 +224,8 @@ export default async function BlogPostPage({ params }: Props) {
             <Image
               src={post.imageUrl}
               alt={post.imageAlt ?? post.title}
-              width={1440}
-              height={810}
+              width={imageDims.width}
+              height={imageDims.height}
               sizes="(max-width: 1024px) 100vw, 960px"
               className="w-full h-auto rounded-2xl"
             />
@@ -241,19 +242,12 @@ export default async function BlogPostPage({ params }: Props) {
           const mdxOptions = { mdxOptions: { remarkPlugins: [remarkGfm] } };
 
           return (
-            <div
-              className="max-w-3xl mx-auto px-6 lg:px-8 pb-24 prose prose-lg"
-              style={{ fontFamily: "var(--font-roboto)" }}
-            >
+            <div className="max-w-3xl mx-auto px-6 lg:px-8 pb-24 prose prose-lg">
               <MDXRemote source={bodyContent} options={mdxOptions} />
 
-              {post.reviewSource && (
-                <ReviewCallout review={post.reviewSource} />
-              )}
+              {post.reviewSource && <ReviewCallout review={post.reviewSource} />}
 
-              {faqContent && (
-                <MDXRemote source={faqContent} options={mdxOptions} />
-              )}
+              {faqContent && <MDXRemote source={faqContent} options={mdxOptions} />}
             </div>
           );
         })()}
@@ -272,13 +266,10 @@ export default async function BlogPostPage({ params }: Props) {
               }}
             >
               <div className="flex-1">
-                <p
-                  className="text-xl font-semibold mb-2"
-                  style={{ fontFamily: "var(--font-roboto)" }}
-                >
+                <p className="text-xl font-semibold mb-2">
                   Questions about buying or selling in North Idaho?
                 </p>
-                <p className="text-sm opacity-90" style={{ fontFamily: "var(--font-roboto)" }}>
+                <p className="text-sm" style={{ color: "rgba(255,255,255,0.92)" }}>
                   I&apos;m always happy to talk — no pressure, no scripts.
                 </p>
               </div>
@@ -288,7 +279,6 @@ export default async function BlogPostPage({ params }: Props) {
                 style={{
                   backgroundColor: "var(--color-white)",
                   color: "var(--color-primary)",
-                  fontFamily: "var(--font-roboto)",
                 }}
               >
                 Let&apos;s Talk
@@ -299,7 +289,7 @@ export default async function BlogPostPage({ params }: Props) {
               <Link
                 href="/blog"
                 className="text-sm font-medium hover:underline"
-                style={{ color: "var(--color-primary)", fontFamily: "var(--font-roboto)" }}
+                style={{ color: "var(--color-primary)" }}
               >
                 ← Back to all posts
               </Link>

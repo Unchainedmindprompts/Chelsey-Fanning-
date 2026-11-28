@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useState, useEffect } from "react";
-import { usePathname } from "next/navigation";
 
 const NAV_LINKS = [
   { label: "Home",         href: "/" },
@@ -15,8 +14,6 @@ const NAV_LINKS = [
 ];
 
 export default function Header() {
-  const pathname = usePathname();
-  const isHome = pathname === "/";
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 

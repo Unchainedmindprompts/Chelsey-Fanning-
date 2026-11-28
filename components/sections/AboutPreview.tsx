@@ -1,8 +1,5 @@
-"use client";
-
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import SectionWrapper from "@/components/ui/SectionWrapper";
 
 export default function AboutPreview() {
@@ -10,13 +7,7 @@ export default function AboutPreview() {
     <SectionWrapper background="base" id="about-preview">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
         {/* Photo */}
-        <motion.div
-          className="relative"
-          initial={{ opacity: 0, x: -20 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-        >
+        <div className="relative fade-in-up">
           <div className="relative aspect-[3/4] max-w-md mx-auto lg:mx-0 rounded-3xl overflow-hidden shadow-xl">
             <Image
               src="/chelsea-about.jpeg"
@@ -34,50 +25,45 @@ export default function AboutPreview() {
               color: "var(--color-white)",
             }}
           >
-            <p className="text-2xl font-bold" style={{ fontFamily: "var(--font-roboto)" }}>eXp Realty</p>
-            <p className="text-xs tracking-widest uppercase opacity-80">Post Falls, Idaho</p>
+            <p className="text-2xl font-bold">eXp Realty</p>
+            <p
+              className="text-xs tracking-widest uppercase"
+              style={{ color: "rgba(255,255,255,0.92)" }}
+            >
+              Post Falls, Idaho
+            </p>
           </div>
-        </motion.div>
+        </div>
 
         {/* Text */}
-        <motion.div
-          initial={{ opacity: 0, x: 20 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.1 }}
-        >
+        <div className="fade-in-up">
           <p
             className="text-sm font-semibold tracking-widest uppercase mb-4"
-            style={{ color: "var(--color-primary)", fontFamily: "var(--font-roboto)" }}
+            style={{ color: "var(--color-primary)" }}
           >
             Meet Chelsey
           </p>
           <h2 className="text-h2 mb-6" style={{ color: "var(--color-charcoal)" }}>
             A North Idaho Agent Who Actually Cares
           </h2>
-          <p
-            className="text-base leading-relaxed mb-4"
-            style={{ color: "var(--color-text)", fontFamily: "var(--font-roboto)" }}
-          >
-            I&apos;ve built my business on one simple principle: treat every client like family. Whether
-            you&apos;re nervously stepping into your first open house or selling the home you&apos;ve lived in
-            for twenty years, you deserve an agent who listens first and talks second.
+          <p className="text-base leading-relaxed mb-4" style={{ color: "var(--color-text)" }}>
+            I&apos;ve built my business on one simple principle: treat every client like family.
+            Whether you&apos;re nervously stepping into your first open house or selling the home
+            you&apos;ve lived in for twenty years, you deserve an agent who listens first and talks
+            second.
           </p>
-          <p
-            className="text-base leading-relaxed mb-8"
-            style={{ color: "var(--color-text)", fontFamily: "var(--font-roboto)" }}
-          >
+          <p className="text-base leading-relaxed mb-8" style={{ color: "var(--color-text)" }}>
             I&apos;m proud to call North Idaho home — the mountains, the lakes, the community. I love
             this place, and I love helping people find their place in it.
           </p>
           <Link
             href="/about"
             className="inline-flex items-center gap-2 text-base font-semibold transition-colors hover:underline"
-            style={{ color: "var(--color-primary)", fontFamily: "var(--font-roboto)" }}
+            style={{ color: "var(--color-primary)" }}
           >
             My full story →
           </Link>
-        </motion.div>
+        </div>
       </div>
     </SectionWrapper>
   );

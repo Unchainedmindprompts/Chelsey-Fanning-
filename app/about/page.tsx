@@ -1,21 +1,31 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LICENSE_NUMBER } from "@/lib/schema";
-import { PROFILE_LINKS, TEAM_NAME } from "@/content/professional-profile";
 import Image from "next/image";
+import {
+  BASE_URL,
+  BROKERAGE_URL,
+  LICENSE_NUMBER,
+  PROFILE_LINKS,
+  TEAM_NAME,
+} from "@/lib/business";
 import { generatePageMetadata } from "@/lib/metadata";
 import SectionWrapper from "@/components/ui/SectionWrapper";
 import ContactCTA from "@/components/sections/ContactCTA";
-import PersonSchema from "@/components/schema/PersonSchema";
-import LocalBusinessSchema from "@/components/schema/LocalBusinessSchema";
-import BreadcrumbSchema from "@/components/schema/BreadcrumbSchema";
-import { NAP } from "@/lib/schema";
+import {
+  AGENT_REF,
+  buildBreadcrumbNode,
+  buildPageGraph,
+  buildWebPageNode,
+  serializeJsonLd,
+} from "@/lib/schema";
 
 export const metadata: Metadata = generatePageMetadata({
   title: "About Chelsey Fanning",
   description:
     "Meet Chelsey Fanning — a REALTOR® with eXp Realty who calls Post Falls, Idaho home. Learn about her approach, her values, and why first-time buyers are her favorite clients.",
   path: "/about",
+  ogImageUrl: "/chelsea-about.jpeg",
+  ogImageAlt: "Chelsey Fanning, REALTOR® — Post Falls, Idaho",
   keywords: ["Chelsey Fanning realtor bio", "Post Falls Idaho real estate agent", "eXp Realty Post Falls"],
 });
 
@@ -35,23 +45,38 @@ const VALUES = [
 ];
 
 export default function AboutPage() {
+  const breadcrumbId = `${BASE_URL}/about#breadcrumb`;
+  const graph = buildPageGraph(
+    [
+      buildWebPageNode({
+        path: "/about",
+        type: "ProfilePage",
+        name: "About Chelsey Fanning — REALTOR® in Post Falls, Idaho",
+        description:
+          "Meet Chelsey Fanning, a licensed Idaho REALTOR® (SP47170) since 2018 with eXp Realty and Lifestyle North Realty in Post Falls, Idaho.",
+        breadcrumbId,
+        imageUrl: "/chelsea-about.jpeg",
+        imageAlt: "Chelsey Fanning, REALTOR® — Post Falls, Idaho",
+        mainEntity: AGENT_REF,
+        about: AGENT_REF,
+      }),
+      buildBreadcrumbNode(breadcrumbId, [
+        { name: "Home", url: BASE_URL },
+        { name: "About" },
+      ]),
+    ],
+    { includeTeam: true }
+  );
+
   return (
     <>
-      <PersonSchema />
-      <LocalBusinessSchema />
-      <BreadcrumbSchema
-        id={`${NAP.url}/about#breadcrumb`}
-        items={[
-          { name: "Home", url: NAP.url },
-          { name: "About" },
-        ]}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(graph) }}
       />
 
       {/* Hero section */}
-      <section
-        className="pt-36 pb-20"
-        style={{ backgroundColor: "var(--color-base)" }}
-      >
+      <section className="pt-36 pb-20" style={{ backgroundColor: "var(--color-base)" }}>
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
             {/* Photo */}
@@ -72,17 +97,14 @@ export default function AboutPage() {
             <div>
               <p
                 className="text-sm font-semibold tracking-widest uppercase mb-4"
-                style={{ color: "var(--color-primary)", fontFamily: "var(--font-roboto)" }}
+                style={{ color: "var(--color-primary)" }}
               >
                 My Story
               </p>
               <h1 className="text-h1 mb-6" style={{ color: "var(--color-charcoal)" }}>
                 I&apos;m Chelsey. I Help People Find Home.
               </h1>
-              <div
-                className="space-y-5 text-base leading-relaxed"
-                style={{ color: "var(--color-text)", fontFamily: "var(--font-roboto)" }}
-              >
+              <div className="space-y-5 text-base leading-relaxed" style={{ color: "var(--color-text)" }}>
                 <p>
                   I became a real estate agent because I genuinely believe that where you live
                   shapes everything — your mornings, your kids&apos; futures, your daily sense of
@@ -113,13 +135,10 @@ export default function AboutPage() {
               </div>
 
               <div className="mt-8">
-                <p
-                  className="text-sm font-medium"
-                  style={{ color: "var(--color-muted)", fontFamily: "var(--font-roboto)" }}
-                >
+                <p className="text-sm font-medium" style={{ color: "var(--color-muted)" }}>
                   Licensed with{" "}
                   <a
-                    href="https://exprealty.com"
+                    href={BROKERAGE_URL}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="font-semibold hover:underline"
@@ -147,15 +166,58 @@ export default function AboutPage() {
       <SectionWrapper background="surface">
         <div className="max-w-3xl mx-auto">
           <h2 className="text-h2 mb-5">Experience you can look into</h2>
-          <p className="text-base leading-relaxed mb-5" style={{ color: "var(--color-text)" }}>Licensed since 2018, I work with eXp Realty and {TEAM_NAME}. My work includes first homes, relocation, land purchases and helping homeowners sell and move on to their next chapter.</p>
+          <p className="text-base leading-relaxed mb-5" style={{ color: "var(--color-text)" }}>
+            Licensed since 2018, I work with eXp Realty and {TEAM_NAME}. My work includes first
+            homes, relocation, land purchases and helping homeowners sell and move on to their next
+            chapter.
+          </p>
           <dl className="grid sm:grid-cols-2 gap-6 mb-6">
-            <div><dt className="font-semibold">Idaho real estate license</dt><dd>{LICENSE_NUMBER} · <a href={PROFILE_LINKS.licenseSearch} className="underline">Idaho license lookup</a></dd></div>
-            <div><dt className="font-semibold">Team affiliation</dt><dd><a href={PROFILE_LINKS.team} className="underline">{TEAM_NAME}, brokered by eXp Realty</a></dd></div>
+            <div>
+              <dt className="font-semibold">Idaho real estate license</dt>
+              <dd>
+                {LICENSE_NUMBER} ·{" "}
+                <a
+                  href={PROFILE_LINKS.licenseSearch}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline"
+                  style={{ color: "var(--color-primary-dark)" }}
+                >
+                  Idaho license lookup
+                </a>
+              </dd>
+            </div>
+            <div>
+              <dt className="font-semibold">Team affiliation</dt>
+              <dd>
+                <a
+                  href={PROFILE_LINKS.team}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline"
+                  style={{ color: "var(--color-primary-dark)" }}
+                >
+                  {TEAM_NAME}, brokered by eXp Realty
+                </a>
+              </dd>
+            </div>
           </dl>
           <div className="flex flex-wrap gap-6 text-sm font-semibold">
-            <Link href="/experience" className="underline">Explore recent work →</Link>
-            <Link href="/testimonials" className="underline">Read client and professional feedback →</Link>
-            <a href={PROFILE_LINKS.realtor} className="underline">View Realtor.com profile →</a>
+            <Link href="/experience" className="underline" style={{ color: "var(--color-primary-dark)" }}>
+              Explore recent work →
+            </Link>
+            <Link href="/testimonials" className="underline" style={{ color: "var(--color-primary-dark)" }}>
+              Read client and professional feedback →
+            </Link>
+            <a
+              href={PROFILE_LINKS.realtor}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline"
+              style={{ color: "var(--color-primary-dark)" }}
+            >
+              View Realtor.com profile →
+            </a>
           </div>
         </div>
       </SectionWrapper>
@@ -163,8 +225,7 @@ export default function AboutPage() {
       {/* Values section */}
       <SectionWrapper background="surface">
         <div className="text-center mb-14">
-          <h2 className="text-h2" style={{ color: "var(--color-charcoal)" }}
-          >
+          <h2 className="text-h2" style={{ color: "var(--color-charcoal)" }}>
             What I Stand For
           </h2>
         </div>
@@ -181,10 +242,7 @@ export default function AboutPage() {
               <h3 className="text-h4 mb-4" style={{ color: "var(--color-charcoal)" }}>
                 {value.title}
               </h3>
-              <p
-                className="text-sm leading-relaxed"
-                style={{ color: "var(--color-text)", fontFamily: "var(--font-roboto)" }}
-              >
+              <p className="text-sm leading-relaxed" style={{ color: "var(--color-text)" }}>
                 {value.body}
               </p>
             </div>
@@ -192,20 +250,16 @@ export default function AboutPage() {
         </div>
       </SectionWrapper>
 
-      {/* Second photo — TODO: add new photo of Chelsey here */}
       <SectionWrapper background="base">
         <div className="max-w-2xl mx-auto text-center">
           <p
             className="text-base leading-relaxed italic"
-            style={{ color: "var(--color-muted)", fontFamily: "var(--font-roboto)", fontSize: "1.1rem" }}
+            style={{ color: "var(--color-muted)", fontSize: "1.1rem" }}
           >
             &ldquo;I became a realtor because I love people, and I love North Idaho. Getting to
             combine both every day? That&apos;s the job.&rdquo;
           </p>
-          <p
-            className="mt-3 text-sm font-semibold"
-            style={{ color: "var(--color-charcoal)", fontFamily: "var(--font-roboto)" }}
-          >
+          <p className="mt-3 text-sm font-semibold" style={{ color: "var(--color-charcoal)" }}>
             — Chelsey Fanning
           </p>
         </div>

@@ -3,18 +3,26 @@ import { generatePageMetadata } from "@/lib/metadata";
 import SectionWrapper from "@/components/ui/SectionWrapper";
 import Button from "@/components/ui/Button";
 import ContactCTA from "@/components/sections/ContactCTA";
-import FAQSchema from "@/components/schema/FAQSchema";
-import WebPageSchema from "@/components/schema/WebPageSchema";
-import BreadcrumbSchema from "@/components/schema/BreadcrumbSchema";
-import ServiceSchema from "@/components/schema/ServiceSchema";
-import { NAP } from "@/lib/schema";
+import { BASE_URL } from "@/lib/business";
+import {
+  buildBreadcrumbNode,
+  buildFAQNode,
+  buildPageGraph,
+  buildServiceNode,
+  buildWebPageNode,
+  serializeJsonLd,
+} from "@/lib/schema";
 
 export const metadata: Metadata = generatePageMetadata({
   title: "Selling Your Home in Post Falls & North Idaho",
   description:
     "Ready to sell? Chelsey Fanning helps homeowners in Post Falls, Coeur d'Alene, and North Idaho sell for top dollar with honest advice, sharp marketing, and real results.",
   path: "/sellers",
-  keywords: ["sell home Post Falls Idaho", "listing agent North Idaho", "selling house Coeur d'Alene"],
+  keywords: [
+    "sell home Post Falls Idaho",
+    "listing agent North Idaho",
+    "selling house Coeur d'Alene",
+  ],
 });
 
 const PROCESS_ITEMS = [
@@ -50,7 +58,7 @@ const PROCESS_ITEMS = [
   },
 ];
 
-const SELLER_FAQS = [
+export const SELLER_FAQS = [
   {
     question: "How do you determine what my home is worth?",
     answer:
@@ -59,7 +67,7 @@ const SELLER_FAQS = [
   {
     question: "What does it cost to list with you?",
     answer:
-      "The seller's commission covers my fee and often the buyer's agent compensation. I'll explain exactly how this works in our first conversation. There are no hidden fees or surprise costs.",
+      "The seller's commission covers my fee and any negotiated buyer-side concessions or compensation terms we agree on in writing. I'll explain exactly how this works in our first conversation. There are no hidden fees or surprise costs.",
   },
   {
     question: "How long will it take to sell my home?",
@@ -79,37 +87,48 @@ const SELLER_FAQS = [
 ];
 
 export default function SellersPage() {
+  const pageId = `${BASE_URL}/sellers#webpage`;
+  const breadcrumbId = `${BASE_URL}/sellers#breadcrumb`;
+  const serviceId = `${BASE_URL}/sellers#service`;
+
+  const graph = buildPageGraph([
+    buildWebPageNode({
+      path: "/sellers",
+      id: pageId,
+      name: "Selling Your Home in Post Falls & North Idaho",
+      description:
+        "Chelsey Fanning helps homeowners in Post Falls, Coeur d'Alene, and North Idaho sell for top dollar with honest pricing and sharp marketing.",
+      breadcrumbId,
+      mainEntity: { "@id": serviceId },
+    }),
+    buildBreadcrumbNode(breadcrumbId, [
+      { name: "Home", url: BASE_URL },
+      { name: "Sellers" },
+    ]),
+    buildServiceNode({
+      id: serviceId,
+      name: "Seller Representation",
+      serviceType: "Residential Real Estate Listing & Seller Representation",
+      description:
+        "Full-service listing and seller representation in Post Falls, Coeur d'Alene, Hayden, Rathdrum, and Spirit Lake — professional marketing, honest pricing, and skilled negotiation.",
+      url: `${BASE_URL}/sellers`,
+    }),
+    buildFAQNode(SELLER_FAQS, `${BASE_URL}/sellers#faq`, pageId),
+  ]);
+
   return (
     <>
-      <FAQSchema faqs={SELLER_FAQS} id={`${NAP.url}/sellers#faq`} pageId={`${NAP.url}/sellers`} />
-      <WebPageSchema
-        path="/sellers"
-        name="Selling Your Home in Post Falls & North Idaho"
-        description="Chelsey Fanning helps homeowners in Post Falls, Coeur d'Alene, and North Idaho sell for top dollar with honest pricing and sharp marketing."
-        breadcrumbId={`${NAP.url}/sellers#breadcrumb`}
-      />
-      <BreadcrumbSchema
-        id={`${NAP.url}/sellers#breadcrumb`}
-        items={[
-          { name: "Home", url: NAP.url },
-          { name: "Sellers" },
-        ]}
-      />
-      <ServiceSchema
-        name="Seller Representation"
-        description="Full-service listing and seller representation in Post Falls, Coeur d'Alene, Hayden, Rathdrum, and Spirit Lake — professional marketing, honest pricing, and skilled negotiation."
-        url={`${NAP.url}/sellers`}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(graph) }}
       />
 
       {/* Page hero */}
-      <section
-        className="pt-36 pb-20"
-        style={{ backgroundColor: "var(--color-base)" }}
-      >
+      <section className="pt-36 pb-20" style={{ backgroundColor: "var(--color-base)" }}>
         <div className="max-w-4xl mx-auto px-6 lg:px-8 text-center">
           <p
             className="text-sm font-semibold tracking-widest uppercase mb-4"
-            style={{ color: "var(--color-primary)", fontFamily: "var(--font-roboto)" }}
+            style={{ color: "var(--color-primary)" }}
           >
             Seller Resources
           </p>
@@ -118,11 +137,11 @@ export default function SellersPage() {
           </h1>
           <p
             className="text-lg leading-relaxed max-w-2xl mx-auto mb-8"
-            style={{ color: "var(--color-text)", fontFamily: "var(--font-roboto)" }}
+            style={{ color: "var(--color-text)" }}
           >
-            Selling your home is a significant decision — financially and emotionally. My job is
-            to make sure you get the best outcome possible, with honest advice and a proven
-            approach every step of the way.
+            Selling your home is a significant decision — financially and emotionally. My job is to
+            make sure you get the best outcome possible, with honest advice and a proven approach
+            every step of the way.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button href="/contact" variant="primary" size="lg">
@@ -138,10 +157,7 @@ export default function SellersPage() {
           <h2 className="text-h2 mb-4" style={{ color: "var(--color-charcoal)" }}>
             My Approach to Selling
           </h2>
-          <p
-            className="text-base leading-relaxed"
-            style={{ color: "var(--color-muted)", fontFamily: "var(--font-roboto)" }}
-          >
+          <p className="text-base leading-relaxed" style={{ color: "var(--color-muted)" }}>
             Selling isn&apos;t just putting a sign in the yard and waiting. Here&apos;s the process
             I follow for every listing.
           </p>
@@ -158,7 +174,7 @@ export default function SellersPage() {
             >
               <div
                 className="flex-shrink-0 text-3xl font-bold"
-                style={{ fontFamily: "var(--font-roboto)", color: "var(--color-primary)", opacity: 0.6 }}
+                style={{ color: "var(--color-primary)" }}
               >
                 {item.step}
               </div>
@@ -166,10 +182,7 @@ export default function SellersPage() {
                 <h3 className="text-h4 mb-3" style={{ color: "var(--color-charcoal)" }}>
                   {item.title}
                 </h3>
-                <p
-                  className="text-sm leading-relaxed"
-                  style={{ color: "var(--color-text)", fontFamily: "var(--font-roboto)" }}
-                >
+                <p className="text-sm leading-relaxed" style={{ color: "var(--color-text)" }}>
                   {item.body}
                 </p>
               </div>
@@ -196,18 +209,18 @@ export default function SellersPage() {
               >
                 <summary
                   className="flex justify-between items-center p-6 cursor-pointer font-semibold text-base list-none"
-                  style={{ color: "var(--color-charcoal)", fontFamily: "var(--font-roboto)" }}
+                  style={{ color: "var(--color-charcoal)" }}
                 >
                   {faq.question}
-                  <span className="text-xl ml-4 transition-transform group-open:rotate-45" style={{ color: "var(--color-primary)" }}>
+                  <span
+                    className="text-xl ml-4 transition-transform group-open:rotate-45"
+                    style={{ color: "var(--color-primary)" }}
+                  >
                     +
                   </span>
                 </summary>
                 <div className="px-6 pb-6">
-                  <p
-                    className="text-sm leading-relaxed"
-                    style={{ color: "var(--color-text)", fontFamily: "var(--font-roboto)" }}
-                  >
+                  <p className="text-sm leading-relaxed" style={{ color: "var(--color-text)" }}>
                     {faq.answer}
                   </p>
                 </div>

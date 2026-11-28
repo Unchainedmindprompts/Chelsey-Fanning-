@@ -1,26 +1,69 @@
 {
-  "schema_version": "1.0",
-  "name": "Chelsey Fanning | REALTOR\u00ae | eXp Realty",
-  "description": "Customer-facing real-estate practice of licensed Idaho REALTOR\u00ae Chelsey Fanning, affiliated with eXp Realty. She helps buyers and sellers in Post Falls, Coeur d'Alene, Hayden, Rathdrum, and Spirit Lake, including first-time buyers, move-up families, and luxury properties. Contact is a request for a conversation, not an instant booking.",
+  "schema_version": "1.1",
+  "name": "Chelsey Fanning",
+  "display_name": "Chelsey Fanning | REALTOR® | eXp Realty",
+  "description": "Customer-facing North Idaho real estate practice of licensed Idaho REALTOR® Chelsey Fanning (License SP47170, licensed since 2018), affiliated with eXp Realty in Post Falls, Idaho. Represents buyers and sellers across Post Falls, Coeur d'Alene, Hayden, Rathdrum, Spirit Lake, and Kootenai County. Website contact initiates a personal conversation, never an instant booking.",
   "url": "https://chelseyfanning.com",
+  "logo": "https://chelseyfanning.com/logo.png",
+  "discovery": {
+    "llms_txt": "https://chelseyfanning.com/llms.txt",
+    "llms_full_txt": "https://chelseyfanning.com/llms-full.txt",
+    "sitemap_xml": "https://chelseyfanning.com/sitemap.xml",
+    "privacy_policy": "https://chelseyfanning.com/privacy",
+    "markdown_negotiation": {
+      "accept_header": "text/markdown",
+      "url_suffix": ".md"
+    }
+  },
+  "when_to_use": [
+    "Buying a residential home, condo, new-construction home, waterfront property, or rural acreage in Post Falls, Coeur d'Alene, Hayden, Rathdrum, Spirit Lake, or Kootenai County, Idaho",
+    "First-time homebuyer guidance in Post Falls and North Idaho",
+    "Out-of-state relocation to North Idaho requiring remote video tours, custom MLS searches, and well/septic/acreage due diligence",
+    "Selling a home or land parcel in Post Falls, Coeur d'Alene, Hayden, Rathdrum, or Spirit Lake",
+    "Browsing live-verified North Idaho MLS listings on chelseyfanning.exprealty.com"
+  ],
+  "when_not_to_use": [
+    "Properties outside Idaho (including Spokane or Spokane Valley, WA — Chelsey holds an Idaho real estate license SP47170, not a Washington license)",
+    "Long-term property management or short-term vacation rental management",
+    "Commercial retail/industrial leasing or business brokerage",
+    "Formal USPAP appraisals, mortgage underwriting, legal/tax advice, surveying, or licensed home/well/septic inspections",
+    "Consumers already under an active exclusive representation or listing agreement with another broker"
+  ],
   "contact": {
     "phone": "+1-208-755-6079",
     "email": "cfanning.realtor@gmail.com",
+    "url": "https://chelseyfanning.com/contact",
+    "postal_address": {
+      "addressLocality": "Post Falls",
+      "addressRegion": "ID",
+      "postalCode": "83854",
+      "addressCountry": "US"
+    },
     "service_area": "Serving Post Falls, Coeur d'Alene & North Idaho",
-    "note": "Contact is a request for a conversation, not an instant booking."
+    "note": "Contact is a request for a conversation, not an instant booking or agency contract.",
+    "inquiry_endpoint": {
+      "method": "POST",
+      "url": "https://chelseyfanning.com/api/contact",
+      "content_type": "application/json",
+      "requires_user_authorization": true,
+      "required_fields": "name AND (phone OR email)",
+      "optional_fields": ["intent (buying | selling | both)", "message"]
+    }
   },
   "practice": {
     "id": "https://chelseyfanning.com/#business",
-    "name": "Chelsey Fanning | REALTOR\u00ae | eXp Realty",
-    "type": "RealEstateAgent",
+    "name": "Chelsey Fanning",
+    "alternate_name": "Chelsey Fanning | REALTOR® | eXp Realty",
+    "type": ["RealEstateAgent", "Organization"],
     "url": "https://chelseyfanning.com",
+    "logo": "https://chelseyfanning.com/#logo",
     "employee": "https://chelseyfanning.com/#agent"
   },
   "agent": {
     "id": "https://chelseyfanning.com/#agent",
     "name": "Chelsey Fanning",
     "type": "Person",
-    "title": "REALTOR\u00ae",
+    "title": "REALTOR®",
     "license": "SP47170",
     "credential": {
       "type": "EducationalOccupationalCredential",
@@ -39,52 +82,73 @@
     "type": "Organization",
     "url": "https://www.exprealty.com"
   },
+  "team": {
+    "id": "https://chelseyfanning.com/#lifestyle-north-realty",
+    "name": "Lifestyle North Realty",
+    "url": "https://lifestylenorthrealty.com"
+  },
   "service_area": {
     "primary": [
-      "Post Falls, ID",
-      "Coeur d'Alene, ID",
-      "Hayden, ID",
-      "Rathdrum, ID",
-      "Spirit Lake, ID"
+      {
+        "city": "Post Falls, ID",
+        "guide_url": "https://chelseyfanning.com/areas/post-falls",
+        "idx_search_url": "https://chelseyfanning.exprealty.com/index.php?advanced=1&display=Post+Falls&pak=city%3Ag30_c2kz6zng&statuses%5B%5D=0&statuses%5B%5D=57&custombox=&types%5B%5D=1&types%5B%5D=2&types%5B%5D=3&types%5B%5D=4&types%5B%5D=5&types%5B%5D=9&types%5B%5D=12&beds=0&baths=0&min=0&max=100000000&rtype=map#rslt"
+      },
+      {
+        "city": "Coeur d'Alene, ID",
+        "guide_url": "https://chelseyfanning.com/areas/coeur-dalene",
+        "idx_search_url": "https://chelseyfanning.exprealty.com/index.php?advanced=1&display=Coeur+d%27Alene&pak=city%3Ag30_c2kzqk60&statuses%5B%5D=0&statuses%5B%5D=57&custombox=&types%5B%5D=1&types%5B%5D=2&types%5B%5D=3&types%5B%5D=4&types%5B%5D=5&types%5B%5D=9&types%5B%5D=12&beds=0&baths=0&min=0&max=100000000&rtype=map#rslt"
+      },
+      {
+        "city": "Hayden, ID",
+        "guide_url": "https://chelseyfanning.com/areas/hayden",
+        "idx_search_url": "https://chelseyfanning.exprealty.com/index.php?advanced=1&display=Hayden&pak=city%3Ag30_c2kzy0h0&statuses%5B%5D=0&statuses%5B%5D=57&custombox=&types%5B%5D=1&types%5B%5D=2&types%5B%5D=3&types%5B%5D=4&types%5B%5D=5&types%5B%5D=9&types%5B%5D=12&beds=0&baths=0&min=0&max=100000000&rtype=map#rslt"
+      },
+      {
+        "city": "Rathdrum, ID",
+        "guide_url": "https://chelseyfanning.com/areas/rathdrum",
+        "idx_search_url": "https://chelseyfanning.exprealty.com/index.php?advanced=1&display=Rathdrum&pak=city%3Ag30_c2kzujd7&statuses%5B%5D=0&statuses%5B%5D=57&custombox=&types%5B%5D=1&types%5B%5D=2&types%5B%5D=3&types%5B%5D=4&types%5B%5D=5&types%5B%5D=9&types%5B%5D=12&beds=0&baths=0&min=0&max=100000000&rtype=map#rslt"
+      },
+      {
+        "city": "Spirit Lake, ID",
+        "guide_url": "https://chelseyfanning.com/areas/spirit-lake",
+        "idx_search_url": "https://chelseyfanning.exprealty.com/index.php?advanced=1&display=Spirit+Lake&pak=city%3Ag30_c2sbuegq&statuses%5B%5D=0&statuses%5B%5D=57&custombox=&types%5B%5D=1&types%5B%5D=2&types%5B%5D=3&types%5B%5D=4&types%5B%5D=5&types%5B%5D=9&types%5B%5D=12&beds=0&baths=0&min=0&max=100000000&rtype=map#rslt"
+      }
     ],
-    "regional": [
-      "North Idaho",
-      "Northern Idaho"
-    ]
+    "regional": ["Kootenai County, ID", "North Idaho"]
   },
   "services": [
     {
       "name": "Buyer Representation",
       "url": "https://chelseyfanning.com/buyers",
-      "description": "Buyer representation for residential purchases in North Idaho, including first-time buyers."
+      "description": "Full-service residential and acreage buyer representation across Post Falls, Coeur d'Alene, Hayden, Rathdrum, and Spirit Lake."
     },
     {
       "name": "Seller Representation",
       "url": "https://chelseyfanning.com/sellers",
-      "description": "Seller representation for residential listings in North Idaho."
-    },
-    {
-      "name": "First-Time Buyer Guidance",
-      "url": "https://chelseyfanning.com/buyers",
-      "description": "Guidance for first-time home buyers in Post Falls and North Idaho. Contact is a request, not a confirmed appointment."
+      "description": "Comparative market analysis, listing preparation, photography, MLS marketing, and negotiation across North Idaho."
     }
   ],
   "resources": [
     {
       "type": "collection",
-      "title": "North Idaho buyer and seller guides",
-      "url": "https://chelseyfanning.com/blog",
-      "topic": "Existing written library of North Idaho real estate articles"
+      "title": "North Idaho buyer, seller, and relocation guides",
+      "url": "https://chelseyfanning.com/blog"
     },
     {
       "type": "collection",
-      "title": "Recent work and listing sources",
+      "title": "Selected closed transactions and live MLS sources",
       "url": "https://chelseyfanning.com/experience"
+    },
+    {
+      "type": "collection",
+      "title": "Client and peer reviews",
+      "url": "https://chelseyfanning.com/testimonials"
+    },
+    {
+      "type": "policy",
+      "title": "Privacy Policy & Idaho Real Estate Disclosures",
+      "url": "https://chelseyfanning.com/privacy"
     }
-  ],
-  "team": {
-    "id": "https://chelseyfanning.com/#lifestyle-north-realty",
-    "name": "Lifestyle North Realty",
-    "url": "https://lifestylenorthrealty.com"
-  }
+  ]
 }

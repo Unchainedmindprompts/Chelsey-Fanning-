@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import { NAP } from "@/lib/schema";
+import { BASE_URL, SITE_NAME, resolveImageDimensions } from "./business.ts";
 
-const BASE_URL = NAP.url;
-const SITE_NAME = "Chelsey Fanning · Realtor · Post Falls, ID";
-const DEFAULT_OG_IMAGE = "/chelsey-hero-periwinkle.jpeg";
+const DEFAULT_OG_IMAGE = "/og-default.jpg";
 
 interface PageMetaInput {
   title: string;
@@ -22,11 +20,16 @@ export function generatePageMetadata({
   path,
   ogImageUrl = DEFAULT_OG_IMAGE,
   ogImageAlt,
-  ogImageWidth = 1200,
-  ogImageHeight = 630,
+  ogImageWidth,
+  ogImageHeight,
   keywords = [],
 }: PageMetaInput): Metadata {
-  const url = `${BASE_URL}${path}`;
+  const url = path === "/" || path === "" ? BASE_URL : `${BASE_URL}${path}`;
+  const fullImgUrl = ogImageUrl.startsWith("http") ? ogImageUrl : `${BASE_URL}${ogImageUrl}`;
+  const dims = resolveImageDimensions(fullImgUrl);
+  const width = ogImageWidth ?? dims.width;
+  const height = ogImageHeight ?? dims.height;
+
   return {
     title,
     description,
@@ -34,6 +37,7 @@ export function generatePageMetadata({
       "Chelsey Fanning",
       "Realtor Post Falls Idaho",
       "North Idaho real estate",
+      "Coeur d'Alene real estate agent",
       "eXp Realty Idaho",
       ...keywords,
     ],
@@ -48,9 +52,9 @@ export function generatePageMetadata({
       type: "website",
       images: [
         {
-          url: ogImageUrl.startsWith("http") ? ogImageUrl : `${BASE_URL}${ogImageUrl}`,
-          width: ogImageWidth,
-          height: ogImageHeight,
+          url: fullImgUrl,
+          width,
+          height,
           alt: ogImageAlt ?? title,
         },
       ],
@@ -59,10 +63,12 @@ export function generatePageMetadata({
       card: "summary_large_image",
       title: `${title} | ${SITE_NAME}`,
       description,
-      images: [{
-        url: ogImageUrl.startsWith("http") ? ogImageUrl : `${BASE_URL}${ogImageUrl}`,
-        alt: ogImageAlt ?? title,
-      }],
+      images: [
+        {
+          url: fullImgUrl,
+          alt: ogImageAlt ?? title,
+        },
+      ],
     },
   };
 }
